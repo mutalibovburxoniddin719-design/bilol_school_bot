@@ -11,7 +11,7 @@ from aiogram.types import BufferedInputFile, CallbackQuery, FSInputFile, Inacces
 import db
 import keyboards as kb
 from branding import make_result_card
-from common import QUESTIONS, fmt_duration, local
+from common import QUESTIONS, fmt_duration, local, option_order
 from config import ADMIN_IDS, ASSETS, MAX_ATTEMPTS, TEST_TIME_LIMIT_MIN
 
 router = Router(name="parent")
@@ -118,12 +118,14 @@ async def phone_hint(message: Message):
 
 
 # ------------------------------------------------------------------ test
-def _question_text(q_index: int, started_at: str) -> str:
+def _question_text(attempt_id: int, q_index: int, started_at: str) -> str:
     q = QUESTIONS.items[q_index]
+    order = option_order(attempt_id, q_index, len(q["options"]))
     total = len(QUESTIONS.items)
     done = round(10 * q_index / total)
     bar = "▰" * done + "▱" * (10 - done)
-    opts = "\n".join(f"<b>{kb.LETTERS[i]})</b> {escape(o)}" for i, o in enumerate(q["options"]))
+    # variantlar har bir urinish uchun aralashtirilgan tartibda ko'rsatiladi
+    opts = "\n".join(f"<b>{kb.LETTERS[pos]})</b> {escape(q['options'][orig])}" for pos, orig in enumerate(order))
     timer = ""
     if TEST_TIME_LIMIT_MIN:
         spent = (datetime.now(timezone.utc) - db.parse_dt(started_at)).total_seconds()
@@ -164,7 +166,7 @@ async def start_test(message: Message, bot: Bot):
             await _finish(bot, user, active["id"], timed_out=True)
             return
         await message.answer("↩️ Tugallanmagan testingiz davom etmoqda:")
-        await message.answer(_question_text(active["current_q"], active["started_at"]),
+        await message.answer(_question_text(active["id"], active["current_q"], active["started_at"]),
                              reply_markup=kb.answer_kb(active["id"], active["current_q"],
                                                        len(QUESTIONS.items[active["current_q"]]["options"])))
         return
@@ -181,7 +183,7 @@ async def start_test(message: Message, bot: Bot):
     left = f" (qolgan urinishlar: {limit - attempt['attempt_no']})" if limit else ""
     await message.answer(f"🚀 <b>{attempt['attempt_no']}-urinish</b> boshlandi{left}.\n"
                          f"Boshlangan vaqt: {local(attempt['started_at'], '%H:%M:%S, %d.%m.%Y')}")
-    await message.answer(_question_text(0, attempt["started_at"]),
+    await message.answer(_question_text(attempt_id, 0, attempt["started_at"]),
                          reply_markup=kb.answer_kb(attempt_id, 0, len(QUESTIONS.items[0]["options"])))
 
 
@@ -213,15 +215,21 @@ async def on_answer(call: CallbackQuery, bot: Bot):
     if q_index >= len(QUESTIONS.items):
         await call.answer()
         return
-    correct = chosen == QUESTIONS.items[q_index]["correct"]
-    if not await db.save_answer(attempt_id, q_index, chosen, correct):
+    q = QUESTIONS.items[q_index]
+    order = option_order(attempt_id, q_index, len(q["options"]))
+    if chosen >= len(order):
+        await call.answer()
+        return
+    original = order[chosen]                      # ekrandagi harf -> asl variant
+    correct = original == q["correct"]
+    if not await db.save_answer(attempt_id, q_index, original, correct):
         await call.answer("Bu savolga javob berilgan.")
         return
     await call.answer(f"Javob: {kb.LETTERS[chosen]}")
 
     nxt = q_index + 1
     if nxt < len(QUESTIONS.items):
-        await _edit_or_send(call, _question_text(nxt, attempt["started_at"]),
+        await _edit_or_send(call, _question_text(attempt_id, nxt, attempt["started_at"]),
                             kb.answer_kb(attempt_id, nxt, len(QUESTIONS.items[nxt]["options"])))
     else:
         await _edit_or_send(call, "✅ Barcha savollarga javob berdingiz. Natija tayyorlanmoqda…")

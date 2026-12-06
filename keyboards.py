@@ -42,5 +42,6 @@ def admin_panel() -> InlineKeyboardMarkup:
          b(text="👥 Ota-onalar", callback_data="adm:users")],
         [b(text="📊 So'nggi natijalar", callback_data="adm:results"),
          b(text="📥 Hisobot (CSV)", callback_data="adm:export")],
-        [b(text="📈 Statistika", callback_data="adm:stats")],
+        [b(text="📝 Test yuklash", callback_data="adm:upload"),
+         b(text="📈 Statistika", callback_data="adm:stats")],
     ])

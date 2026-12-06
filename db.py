@@ -52,6 +52,9 @@ SCHEMA = [
         is_correct  INTEGER NOT NULL,
         answered_at TEXT NOT NULL,
         PRIMARY KEY (attempt_id, q_index))""",
+    """CREATE TABLE IF NOT EXISTS settings (
+        key   TEXT PRIMARY KEY,
+        value TEXT NOT NULL)""",
 ]
 
 
@@ -307,3 +310,16 @@ async def stats():
     }
     async with tx() as c:
         return {k: (await c.one(sql))["v"] for k, sql in queries.items()}
+
+
+# ------------------------------------------------------------------ sozlamalar (test shu yerda)
+async def get_setting(key: str) -> str | None:
+    async with tx() as c:
+        row = await c.one("SELECT value FROM settings WHERE key = ?", key)
+        return row["value"] if row else None
+
+
+async def set_setting(key: str, value: str) -> None:
+    async with tx() as c:
+        await c.run("INSERT INTO settings (key, value) VALUES (?, ?)"
+                    " ON CONFLICT (key) DO UPDATE SET value = excluded.value", key, value)

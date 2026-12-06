@@ -13,6 +13,7 @@ from aiohttp import web
 
 import db
 from branding import ensure_static_assets
+from common import QUESTIONS
 from config import (ADMIN_IDS, BOT_TOKEN, WEB_SERVER_HOST, WEB_SERVER_PORT, WEBHOOK_BASE_URL,
                     WEBHOOK_PATH, WEBHOOK_SECRET)
 import admin_handlers as admin
@@ -32,12 +33,14 @@ ADMIN_COMMANDS = USER_COMMANDS + [
     BotCommand(command="natijalar", description="So'nggi natijalar"),
     BotCommand(command="otaonalar", description="Ota-onalar ro'yxati"),
     BotCommand(command="hisobot", description="CSV hisobot"),
-    BotCommand(command="savollar", description="Savollar fayli"),
+    BotCommand(command="test_yuklash", description="Yangi test yuklash"),
+    BotCommand(command="savollar", description="Joriy testni ko'rish"),
 ]
 
 
 async def on_startup(bot: Bot) -> None:
     await db.init_db()
+    await QUESTIONS.load_from_db()
     ensure_static_assets()
     await bot.set_webhook(
         f"{WEBHOOK_BASE_URL}{WEBHOOK_PATH}",
