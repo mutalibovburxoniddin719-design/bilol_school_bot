@@ -1,0 +1,30 @@
+{
+  "title": "Ota-onalar uchun test",
+  "questions": [
+    {
+      "text": "Farzandingiz kuniga necha soat uy vazifasiga vaqt ajratishi tavsiya etiladi (boshlang'ich sinf)?",
+      "options": ["15 daqiqa", "30–60 daqiqa", "3 soat", "Umuman kerak emas"],
+      "correct": 1
+    },
+    {
+      "text": "Bolaning o'qishga qiziqishini oshirishning eng samarali yo'li qaysi?",
+      "options": ["Jazolash", "Boshqalar bilan solishtirish", "Muvaffaqiyatini maqtash va qo'llab-quvvatlash", "E'tibor bermaslik"],
+      "correct": 2
+    },
+    {
+      "text": "Maktab yoshidagi bola uchun tunda tavsiya etiladigan uyqu davomiyligi?",
+      "options": ["5–6 soat", "7 soat", "9–11 soat", "13–14 soat"],
+      "correct": 2
+    },
+    {
+      "text": "Ingliz tilini o'rganishda uyda eng ko'p yordam beradigan odat qaysi?",
+      "options": ["Har kuni oz-ozdan takrorlash", "Faqat imtihon oldidan o'qish", "Faqat grammatika yodlash", "Hech narsa qilmaslik"],
+      "correct": 0
+    },
+    {
+      "text": "Bolaning ekran (telefon, planshet) vaqtini nazorat qilishda to'g'ri yondashuv qaysi?",
+      "options": ["Butunlay cheklovsiz", "Aniq qoidalar va vaqt chegarasini birga kelishib olish", "Faqat jazo sifatida olib qo'yish", "Kechasi ruxsat berish"],
+      "correct": 1
+    }
+  ]
+}

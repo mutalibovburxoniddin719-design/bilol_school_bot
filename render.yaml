@@ -1,0 +1,23 @@
+# Render Blueprint: Dashboard → New → Blueprint → shu repozitoriyni tanlang
+services:
+  - type: web
+    name: bilol-school-bot
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: python bot.py
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: BOT_TOKEN          # @BotFather tokeni
+        sync: false
+      - key: ADMIN_IDS          # admin Telegram ID(lar)i, vergul bilan
+        sync: false
+      - key: DATABASE_URL       # Neon'dan olingan postgresql://... manzil
+        sync: false
+      - key: MAX_ATTEMPTS
+        value: "3"
+      - key: TEST_TIME_LIMIT_MIN
+        value: "30"
