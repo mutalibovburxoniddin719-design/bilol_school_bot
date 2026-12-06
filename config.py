@@ -39,6 +39,6 @@ TEST_TIME_LIMIT_MIN = int(os.getenv("TEST_TIME_LIMIT_MIN", "30"))
 
 TZ = ZoneInfo(os.getenv("TZ_NAME", "Asia/Tashkent"))
 
-ASSETS = BASE_DIR / "assets"
+ASSETS = BASE_DIR
 LOGO_PATH = ASSETS / "logo.png"
-FONTS = ASSETS / "fonts"
+FONTS = BASE_DIR

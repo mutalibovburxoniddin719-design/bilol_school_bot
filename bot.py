@@ -15,7 +15,8 @@ import db
 from branding import ensure_static_assets
 from config import (ADMIN_IDS, BOT_TOKEN, WEB_SERVER_HOST, WEB_SERVER_PORT, WEBHOOK_BASE_URL,
                     WEBHOOK_PATH, WEBHOOK_SECRET)
-from handlers import admin, parent
+import admin_handlers as admin
+import parent_handlers as parent
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
